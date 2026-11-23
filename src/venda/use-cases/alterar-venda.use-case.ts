@@ -54,9 +54,11 @@ export class AlterarVendaUseCase {
       await this.feiraService.garantirExisteFeira(input.idFeira);
     }
 
+    const idCaixa = input.idCaixa ?? venda.idCaixa ?? undefined;
+
     if (input.tipo === TipoVenda.FEIRA) {
       await this.consultaCaixa.garantirCaixaAbertoParaVenda({
-        idCaixa: input.idCaixa ?? venda.idCaixa,
+        idCaixa,
         idFeira: input.idFeira,
         idsCarteiras: input.pagamentos.map((pagamento) => pagamento.idCarteira),
       });
@@ -73,10 +75,8 @@ export class AlterarVendaUseCase {
       dataVenda: input.dataVenda,
       tipo: input.tipo,
       idFeira: input.idFeira,
-      idCaixa:
-        input.tipo === TipoVenda.FEIRA
-          ? (input.idCaixa ?? venda.idCaixa)
-          : undefined,
+      // A entidade descarta feira e caixa quando o tipo não é FEIRA.
+      idCaixa,
       idOrcamento: venda.idOrcamento,
       desconto: input.desconto,
       itens,

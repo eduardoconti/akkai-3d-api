@@ -95,7 +95,7 @@ export class Venda {
   usuarioInclusao!: User;
 
   @Column({ type: 'integer', name: 'id_feira', nullable: true })
-  idFeira?: number;
+  idFeira?: number | null;
 
   @ManyToOne(() => Feira, (feira) => feira.vendas, { nullable: true })
   @JoinColumn({
@@ -105,7 +105,7 @@ export class Venda {
   feira?: Feira;
 
   @Column({ type: 'integer', name: 'id_caixa', nullable: true })
-  idCaixa?: number;
+  idCaixa?: number | null;
 
   @Column({ type: 'integer', name: 'id_consignacao', nullable: true })
   idConsignacao?: number;
@@ -143,8 +143,12 @@ export class Venda {
   atualizar(inserirVendaInput: InserirVendaInput): void {
     this.dataVenda = this.criarDataVenda(inserirVendaInput.dataVenda);
     this.tipo = inserirVendaInput.tipo;
-    this.idFeira = inserirVendaInput.idFeira;
-    this.idCaixa = inserirVendaInput.idCaixa;
+    // Feira e caixa só existem em venda de feira. Usa null (e não undefined)
+    // para o TypeORM gravar a limpeza quando o tipo deixa de ser FEIRA; com
+    // undefined a coluna antiga permanece e a venda segue no caixa da feira.
+    const vendaDeFeira = inserirVendaInput.tipo === TipoVenda.FEIRA;
+    this.idFeira = vendaDeFeira ? (inserirVendaInput.idFeira ?? null) : null;
+    this.idCaixa = vendaDeFeira ? (inserirVendaInput.idCaixa ?? null) : null;
     this.idConsignacao = inserirVendaInput.idConsignacao;
     this.idOrcamento = inserirVendaInput.idOrcamento;
     this.feira = undefined;

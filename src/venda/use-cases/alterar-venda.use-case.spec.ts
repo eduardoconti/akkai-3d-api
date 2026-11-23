@@ -296,6 +296,48 @@ describe('AlterarVendaUseCase', () => {
     );
   });
 
+  it('deve tirar a venda da feira e do caixa ao trocar de FEIRA para ONLINE', async () => {
+    const vendaExistente = Venda.criar({
+      dataVenda,
+      tipo: TipoVenda.FEIRA,
+      idFeira: 3,
+      idCaixa: 9,
+      itens: [],
+      pagamentos: [criarPagamentoInput(0, MeioPagamento.DIN)],
+    });
+    vendaExistente.id = 8;
+
+    garantirExisteVendaMock.mockResolvedValue(vendaExistente);
+    garantirCarteiraAceitaMeioPagamentoMock.mockResolvedValue({
+      id: 1,
+      ativa: true,
+      meiosPagamento: [MeioPagamento.PIX],
+      consideraImpostoVenda: false,
+      percentualImpostoVenda: null,
+    });
+    obterTaxaAtivaPorCarteiraEMeioPagamentoMock.mockResolvedValue(null);
+    alterarVendaMock.mockResolvedValue(vendaExistente);
+
+    await useCase.execute({
+      id: 8,
+      dataVenda: '2026-04-02T12:00:00.000Z',
+      tipo: TipoVenda.ONLINE,
+      itens: [
+        { nomeProduto: 'Peça avulsa', valorUnitario: 3000, quantidade: 1 },
+      ],
+      pagamentos: [criarPagamentoInput(3000)],
+    });
+
+    expect(alterarVendaMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        id: 8,
+        tipo: TipoVenda.ONLINE,
+        idFeira: null,
+        idCaixa: null,
+      }),
+    );
+  });
+
   it('deve lançar erro quando venda não existir', async () => {
     obterTaxaAtivaPorCarteiraEMeioPagamentoMock.mockResolvedValue(null);
 

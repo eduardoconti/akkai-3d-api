@@ -26,7 +26,62 @@ describe('Venda', () => {
     });
 
     expect(venda.feira).toBeUndefined();
-    expect(venda.idFeira).toBeUndefined();
+    expect(venda.idFeira).toBeNull();
+  });
+
+  it('deve gravar null em feira e caixa ao trocar venda de FEIRA para ONLINE', () => {
+    const venda = new Venda();
+    venda.idFeira = 5;
+    venda.idCaixa = 9;
+
+    venda.atualizar({
+      dataVenda,
+      tipo: TipoVenda.ONLINE,
+      idFeira: 5,
+      idCaixa: 9,
+      itens: [],
+      pagamentos: [
+        { idCarteira: 1, meioPagamento: MeioPagamento.DIN, valor: 0 },
+      ],
+    });
+
+    expect(venda.idFeira).toBeNull();
+    expect(venda.idCaixa).toBeNull();
+  });
+
+  it('deve manter feira e caixa em venda de FEIRA', () => {
+    const venda = new Venda();
+
+    venda.atualizar({
+      dataVenda,
+      tipo: TipoVenda.FEIRA,
+      idFeira: 5,
+      idCaixa: 9,
+      itens: [],
+      pagamentos: [
+        { idCarteira: 1, meioPagamento: MeioPagamento.DIN, valor: 0 },
+      ],
+    });
+
+    expect(venda.idFeira).toBe(5);
+    expect(venda.idCaixa).toBe(9);
+  });
+
+  it('deve gravar caixa null em venda de FEIRA sem caixa (offline)', () => {
+    const venda = new Venda();
+
+    venda.atualizar({
+      dataVenda,
+      tipo: TipoVenda.FEIRA,
+      idFeira: 5,
+      itens: [],
+      pagamentos: [
+        { idCarteira: 1, meioPagamento: MeioPagamento.DIN, valor: 0 },
+      ],
+    });
+
+    expect(venda.idFeira).toBe(5);
+    expect(venda.idCaixa).toBeNull();
   });
 
   it('deve atribuir orçamento e limpar relação ao chamar atualizar', () => {

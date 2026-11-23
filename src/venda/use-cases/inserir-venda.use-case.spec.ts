@@ -179,7 +179,7 @@ describe('InserirVendaUseCase', () => {
     expect(inserirVendaMock).toHaveBeenCalledWith(
       expect.objectContaining({
         tipo: TipoVenda.LOJA,
-        idFeira: undefined,
+        idFeira: null,
         desconto: 200,
         valorTotal: 4800,
         pagamentos: [
@@ -302,7 +302,7 @@ describe('InserirVendaUseCase', () => {
 
     expect(inserirVendaMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        idFeira: undefined,
+        idFeira: null,
         desconto: 0,
         valorTotal: 1000,
         pagamentos: [
@@ -841,7 +841,7 @@ describe('InserirVendaUseCase', () => {
       await useCase.execute(criarInputFeira({ vendaOffline: true }));
 
       expect(inserirVendaMock).toHaveBeenCalledWith(
-        expect.objectContaining({ idCaixa: undefined }),
+        expect.objectContaining({ idCaixa: null }),
         { caixaOpcional: true },
       );
     });
