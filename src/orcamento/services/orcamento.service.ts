@@ -8,7 +8,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { ItemOrcamento, Orcamento } from '@orcamento/entities';
 import { PesquisarOrcamentosDto } from '@orcamento/dto';
 import { ResultadoPaginado } from '@common/interfaces/resultado-paginado.interface';
-import { Repository } from 'typeorm';
+import { Repository, SelectQueryBuilder } from 'typeorm';
 import {
   calcularOffset,
   criarResultadoPaginado,
@@ -18,7 +18,7 @@ import {
   FinalizacaoOrcamento,
   OrcamentosPendentes,
 } from '@orcamento/contracts';
-import { StatusOrcamento } from '@orcamento/enums';
+import { OrdenacaoOrcamento, StatusOrcamento } from '@orcamento/enums';
 
 @Injectable()
 export class OrcamentoService
@@ -102,11 +102,9 @@ export class OrcamentoService
       .createQueryBuilder('orcamento')
       .leftJoinAndSelect('orcamento.feira', 'feira')
       .leftJoinAndSelect('orcamento.itens', 'item')
-      .orderBy('orcamento.dataInclusao', 'DESC')
-      .addOrderBy('orcamento.id', 'DESC')
-      .addOrderBy('item.id', 'ASC')
       .skip(offset)
       .take(pesquisa.tamanhoPagina);
+    this.ordenarListagem(queryBuilder, pesquisa.ordenarPor);
     const termo = pesquisa.termo?.toLowerCase();
 
     if (termo) {
@@ -146,6 +144,24 @@ export class OrcamentoService
       pesquisa.tamanhoPagina,
       totalItens,
     );
+  }
+
+  /** Prazo mais próximo primeiro (sem prazo por último) ou mais recentes. */
+  private ordenarListagem(
+    queryBuilder: SelectQueryBuilder<Orcamento>,
+    ordenarPor: OrdenacaoOrcamento = OrdenacaoOrcamento.DATA_INCLUSAO,
+  ): void {
+    if (ordenarPor === OrdenacaoOrcamento.PRAZO) {
+      queryBuilder
+        .orderBy('orcamento.prazo', 'ASC', 'NULLS LAST')
+        .addOrderBy('orcamento.dataInclusao', 'DESC');
+    } else {
+      queryBuilder.orderBy('orcamento.dataInclusao', 'DESC');
+    }
+
+    queryBuilder
+      .addOrderBy('orcamento.id', 'DESC')
+      .addOrderBy('item.id', 'ASC');
   }
 
   async listarPendentes(limite: number): Promise<OrcamentosPendentes> {

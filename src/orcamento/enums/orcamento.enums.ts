@@ -14,6 +14,12 @@ export enum TipoOrcamento {
   ONLINE = 'ONLINE',
 }
 
+/** Critério de ordenação da listagem de orçamentos. */
+export enum OrdenacaoOrcamento {
+  DATA_INCLUSAO = 'DATA_INCLUSAO',
+  PRAZO = 'PRAZO',
+}
+
 export enum CanalAtendimentoOrcamento {
   WPP = 'WPP',
   INSTAGRAM = 'INSTAGRAM',

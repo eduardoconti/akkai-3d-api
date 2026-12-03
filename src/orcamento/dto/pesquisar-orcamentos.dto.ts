@@ -2,6 +2,7 @@ import { PesquisaPaginadaDto } from '@common/dto/pesquisa-paginada.dto';
 import { TransformarLista } from '@common/decorators/transformar-lista.decorator';
 import {
   CanalAtendimentoOrcamento,
+  OrdenacaoOrcamento,
   StatusOrcamento,
   TipoOrcamento,
 } from '@orcamento/enums';
@@ -34,4 +35,16 @@ export class PesquisarOrcamentosDto extends PesquisaPaginadaDto {
     message: 'O canal de atendimento informado deve ser válido.',
   })
   canalAtendimento?: CanalAtendimentoOrcamento;
+
+  @ApiPropertyOptional({
+    enum: OrdenacaoOrcamento,
+    default: OrdenacaoOrcamento.DATA_INCLUSAO,
+    description:
+      'DATA_INCLUSAO traz os mais recentes primeiro; PRAZO traz os prazos mais próximos primeiro, deixando os sem prazo por último.',
+  })
+  @IsOptional()
+  @IsEnum(OrdenacaoOrcamento, {
+    message: 'A ordenação informada deve ser DATA_INCLUSAO ou PRAZO.',
+  })
+  ordenarPor?: OrdenacaoOrcamento;
 }

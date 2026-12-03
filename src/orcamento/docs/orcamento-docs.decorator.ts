@@ -124,7 +124,7 @@ export function ApiListarOrcamentosDocs() {
     ApiOperation({
       summary: 'Lista orçamentos com paginação.',
       description:
-        'Retorna orçamentos paginados em ordem decrescente de data de inclusão, com filtros opcionais por termo, status e tipo.',
+        'Retorna orçamentos paginados, por padrão dos mais recentes aos mais antigos, com filtros opcionais por termo, status e tipo.',
     }),
     ApiPaginacaoQueryDocs(),
     ApiQuery({
@@ -138,6 +138,13 @@ export function ApiListarOrcamentosDocs() {
       required: false,
       enum: ['WPP', 'INSTAGRAM'],
       description: 'Canal de atendimento para orçamentos online.',
+    }),
+    ApiQuery({
+      name: 'ordenarPor',
+      required: false,
+      enum: ['DATA_INCLUSAO', 'PRAZO'],
+      description:
+        'Ordenação: mais recentes primeiro (padrão) ou prazo mais próximo primeiro, com os sem prazo por último.',
     }),
     ApiQuery({
       name: 'status',

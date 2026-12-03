@@ -7,6 +7,7 @@ import {
   StatusOrcamento,
   TipoOrcamento,
 } from '@orcamento/entities';
+import { OrdenacaoOrcamento } from '@orcamento/enums';
 import { OrcamentoService } from '@orcamento/services';
 import { Test, TestingModule } from '@nestjs/testing';
 
@@ -129,6 +130,36 @@ describe('OrcamentoService', () => {
         'Erro ao atualizar produtos do orçamento',
       ),
     );
+  });
+
+  it('deve ordenar pelo prazo mais próximo, com os sem prazo por último', async () => {
+    const qb = {
+      leftJoinAndSelect: jest.fn().mockReturnThis(),
+      orderBy: jest.fn().mockReturnThis(),
+      addOrderBy: jest.fn().mockReturnThis(),
+      skip: jest.fn().mockReturnThis(),
+      take: jest.fn().mockReturnThis(),
+      andWhere: jest.fn().mockReturnThis(),
+      getManyAndCount: jest.fn().mockResolvedValue([[], 0]),
+    };
+    repository.createQueryBuilder.mockReturnValue(qb);
+
+    await service.listarOrcamentos({
+      pagina: 1,
+      tamanhoPagina: 10,
+      ordenarPor: OrdenacaoOrcamento.PRAZO,
+    });
+
+    expect(qb.orderBy).toHaveBeenCalledWith(
+      'orcamento.prazo',
+      'ASC',
+      'NULLS LAST',
+    );
+    expect(qb.addOrderBy).toHaveBeenCalledWith(
+      'orcamento.dataInclusao',
+      'DESC',
+    );
+    expect(qb.addOrderBy).toHaveBeenCalledWith('orcamento.id', 'DESC');
   });
 
   it('deve lançar erro ao falhar inserção de orçamento', async () => {

@@ -69,4 +69,30 @@ describe('PesquisarOrcamentosDto', () => {
       }),
     );
   });
+
+  it.each(['DATA_INCLUSAO', 'PRAZO', undefined])(
+    'deve aceitar a ordenação %p',
+    async (ordenarPor) => {
+      const dto = plainToInstance(PesquisarOrcamentosDto, { ordenarPor });
+
+      const erros = await validate(dto);
+
+      expect(
+        erros.find((erro) => erro.property === 'ordenarPor'),
+      ).toBeUndefined();
+    },
+  );
+
+  it('deve rejeitar ordenação desconhecida', async () => {
+    const dto = plainToInstance(PesquisarOrcamentosDto, {
+      ordenarPor: 'VALOR',
+    });
+
+    const erros = await validate(dto);
+    const erro = erros.find((item) => item.property === 'ordenarPor');
+
+    expect(erro?.constraints?.['isEnum']).toBe(
+      'A ordenação informada deve ser DATA_INCLUSAO ou PRAZO.',
+    );
+  });
 });
