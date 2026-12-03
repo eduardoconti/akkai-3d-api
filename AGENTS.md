@@ -382,11 +382,15 @@ Before handing off changes, verify as applicable:
 
 ## Git Rules
 
-Codex must not create commits in this repository.
+Agents create the commits in this repository once a task is finished and
+verified (lint, format, and tests passing).
 
-- Do not run `git commit`.
-- Do not run `git add`.
-- Prepare and verify changes, then leave staging and committing to the user.
-- Commit messages, when the user writes them, should be in Portuguese with a
-  type prefix such as `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, or
-  `chore:`.
+- Stage only the files that belong to the task, by explicit path. Do not use
+  `git add -A` or `git add .`, and never stage `.env` or other secrets.
+- One commit per logical change. Messages are in Portuguese with a type prefix
+  such as `feat:`, `fix:`, `refactor:`, `test:`, `docs:`, or `chore:`, and
+  explain the why.
+- Do not commit incomplete work, failing tests, or unrelated changes.
+- Do not push unless the user asks. Never force-push or rewrite published
+  history without being asked.
+- If the user asks to review first, leave the changes uncommitted.

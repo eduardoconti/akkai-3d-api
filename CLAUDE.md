@@ -180,12 +180,15 @@ A new module needs its alias in **both** `tsconfig.json` and `jest.config.js`, p
 - Add or update tests for every code change, then run `npm run lint`, `npm run format` and `npm run test` (or `npm run verify`) before considering the task done.
 - Paginate list endpoints (`PesquisaPaginadaDto`, `@common/utils/paginacao.util`).
 
-## Important: Claude Never Commits
+## Git: Claude Commits
 
-**Claude will never create commits.** User retains full control of `git add` and `git commit`. This ensures:
-- Complete visibility of what's being committed
-- Prevention of accidentally committing incomplete work
-- Full control over commit messages and grouping
+**Claude creates the commits** when a task is finished and verified (lint, format and tests passing).
+
+- Stage only the files that belong to the task, by explicit path; never `git add -A` / `git add .`, and never stage `.env` or other secrets.
+- One commit per logical change, message in Portuguese with a type prefix (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`), explaining the why.
+- Do not commit incomplete work, failing tests, or unrelated changes already in the working tree.
+- Do **not** push unless the user asks. Never force-push, amend or rewrite published history without being asked.
+- The user can still ask to review before committing; in that case leave the changes uncommitted.
 
 See [`.clauderules`](.clauderules) for complete rules.
 
@@ -208,7 +211,7 @@ Comprehensive rules are in [`.clauderules`](.clauderules). Key points:
 - **Design**: OOP, SOLID, DRY — controllers do HTTP only, services hold business logic, use-cases orchestrate; depend on contracts/abstractions across contexts
 - TypeScript is `strict`; avoid `any`
 
-### Pre-Commit Checklist (for the user, since Claude does not commit)
+### Pre-Commit Checklist (Claude verifies it before every commit)
 - [ ] Tests written/updated for ALL new/modified public methods
 - [ ] `npm run test` passing (no skipped tests); `npm run test:cov` meets thresholds
 - [ ] `npm run lint` and `npm run format` applied

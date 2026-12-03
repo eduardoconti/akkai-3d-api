@@ -150,18 +150,19 @@
 - Examples: `feat: adiciona filtro por carteira`, `fix: corrige erro de validação`, `refactor: simplifica lógica de venda`
 - Commit messages are the primary communication to teammates
 
-## Claude Never Commits Code
+## Claude Commits Code
 
-**CRITICAL RULE: Claude should NEVER create commits. Always let the user commit.**
+**Claude creates the commits** once a task is finished and verified.
 
-- Never use `git commit` or `git add`
-- Claude prepares changes but user must stage and commit
-- User retains full control of what gets committed
-- This prevents accidentally committing incomplete work or wrong changes
+- Run the checklist below (tests, lint, format) before committing; never commit failing or incomplete work
+- Stage only the files of the task, by explicit path (never `git add -A` / `git add .`; never stage `.env` or secrets)
+- One commit per logical change, message in Portuguese with type prefix
+- Do not push unless the user asks; never force-push or rewrite published history without being asked
+- If the user asks to review first, leave the changes uncommitted
 
 ---
 
-## Before Every Commit (User Checklist)
+## Before Every Commit (Checklist)
 
 - [ ] **Tests written for ALL new/modified public methods** (services, controllers)
 - [ ] `npm run test` all passing (no skipped/pending tests)
