@@ -41,6 +41,55 @@ describe('InserirOrcamentoUseCase', () => {
     );
   });
 
+  it('deve criar orçamento com o prazo informado', async () => {
+    const inserirOrcamento = jest
+      .fn()
+      .mockResolvedValue(Object.assign(new Orcamento(), { id: 1 }));
+    const service = { inserirOrcamento } as unknown as OrcamentoService;
+    const useCase = new InserirOrcamentoUseCase(service, prepararItens);
+
+    await useCase.execute({
+      nomeCliente: 'Eduardo',
+      tipo: 'LOJA' as never,
+      prazo: '2026-12-20',
+    });
+
+    expect(inserirOrcamento).toHaveBeenCalledWith(
+      expect.objectContaining({ prazo: '2026-12-20' }),
+    );
+  });
+
+  it('deve repassar a observação dos itens ao preparar os produtos', async () => {
+    const inserirOrcamento = jest
+      .fn()
+      .mockResolvedValue(Object.assign(new Orcamento(), { id: 1 }));
+    const service = { inserirOrcamento } as unknown as OrcamentoService;
+    preparar.mockResolvedValue([
+      {
+        idProduto: 10,
+        nomeProduto: 'Chaveiro',
+        quantidade: 2,
+        observacao: 'Azul',
+      },
+    ]);
+    const useCase = new InserirOrcamentoUseCase(service, prepararItens);
+
+    await useCase.execute({
+      nomeCliente: 'Eduardo',
+      tipo: 'LOJA' as never,
+      itens: [{ idProduto: 10, quantidade: 2, observacao: 'Azul' }],
+    });
+
+    expect(preparar).toHaveBeenCalledWith([
+      { idProduto: 10, quantidade: 2, observacao: 'Azul' },
+    ]);
+    expect(inserirOrcamento).toHaveBeenCalledWith(
+      expect.objectContaining({
+        itens: [expect.objectContaining({ observacao: 'Azul' })],
+      }),
+    );
+  });
+
   it('deve criar orçamento online com canal de atendimento', async () => {
     const inserirOrcamento = jest
       .fn()

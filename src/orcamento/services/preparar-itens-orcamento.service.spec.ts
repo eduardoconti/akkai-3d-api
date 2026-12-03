@@ -29,6 +29,32 @@ describe('PrepararItensOrcamentoService', () => {
     ]);
   });
 
+  it('deve repassar a observação sem espaços nas pontas', async () => {
+    produtoService.garantirExisteProduto.mockResolvedValue({
+      id: 10,
+      nome: 'Chaveiro',
+    });
+
+    const resultado = await service.preparar([
+      { idProduto: 10, quantidade: 1, observacao: '  Azul e branco  ' },
+    ]);
+
+    expect(resultado[0]?.observacao).toBe('Azul e branco');
+  });
+
+  it('deve tratar observação em branco como ausente', async () => {
+    produtoService.garantirExisteProduto.mockResolvedValue({
+      id: 10,
+      nome: 'Chaveiro',
+    });
+
+    const resultado = await service.preparar([
+      { idProduto: 10, quantidade: 1, observacao: '   ' },
+    ]);
+
+    expect(resultado[0]?.observacao).toBeUndefined();
+  });
+
   it('deve devolver lista vazia sem consultar produtos', async () => {
     expect(await service.preparar([])).toEqual([]);
     expect(produtoService.garantirExisteProduto).not.toHaveBeenCalled();

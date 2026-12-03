@@ -82,4 +82,96 @@ describe.each([
 
     expect(erro?.constraints?.['isArray']).toBeDefined();
   });
+
+  describe('observação do item', () => {
+    const item = (observacao: unknown) => ({
+      idProduto: 10,
+      quantidade: 1,
+      observacao,
+    });
+    const erroObservacao = async (observacao: unknown) => {
+      const erro = await erroDe(classe, {
+        ...dadosBase,
+        itens: [item(observacao)],
+      });
+
+      return erro?.children?.[0]?.children?.find(
+        (c) => c.property === 'observacao',
+      );
+    };
+
+    it('deve aceitar observação com as cores da peça ou ausente', async () => {
+      expect(await erroObservacao('Azul com branco')).toBeUndefined();
+      expect(await erroObservacao(undefined)).toBeUndefined();
+      expect(await erroObservacao('a'.repeat(255))).toBeUndefined();
+    });
+
+    it('deve remover espaços nas pontas da observação', () => {
+      const dto = plainToInstance(classe, {
+        ...dadosBase,
+        itens: [item('  Azul  ')],
+      });
+
+      expect(dto.itens?.[0]?.observacao).toBe('Azul');
+    });
+
+    it('deve rejeitar observação acima de 255 caracteres', async () => {
+      const erro = await erroObservacao('a'.repeat(256));
+
+      expect(erro?.constraints?.['maxLength']).toContain('no máximo 255');
+    });
+
+    it('deve rejeitar observação que não seja texto', async () => {
+      const erro = await erroObservacao(123);
+
+      expect(erro?.constraints?.['isString']).toBeDefined();
+    });
+  });
+});
+
+describe.each([
+  ['InserirOrcamentoDto', InserirOrcamentoDto, base],
+  ['AtualizarOrcamentoDto', AtualizarOrcamentoDto, {}],
+])('prazo de %s', (_nome, classe, dadosBase) => {
+  const erroPrazo = async (prazo: unknown) => {
+    const dto = plainToInstance(classe, { ...dadosBase, prazo });
+    const erros = await validate(dto, { whitelist: true });
+
+    return erros.find((erro) => erro.property === 'prazo');
+  };
+
+  it.each(['2026-12-20', undefined])(
+    'deve aceitar o prazo %p',
+    async (prazo) => {
+      expect(await erroPrazo(prazo)).toBeUndefined();
+    },
+  );
+
+  it.each([
+    ['20/12/2026'],
+    ['2026-12-20T10:00:00Z'],
+    ['2026-02-31'],
+    ['amanhã'],
+    [20261220],
+  ])('deve rejeitar o prazo %p', async (prazo) => {
+    expect(await erroPrazo(prazo)).toBeDefined();
+  });
+
+  it('deve informar o formato esperado quando o prazo é inválido', async () => {
+    const erro = await erroPrazo('20/12/2026');
+
+    expect(erro?.constraints?.['matches']).toBe(
+      'O prazo deve estar no formato AAAA-MM-DD.',
+    );
+  });
+});
+
+describe('AtualizarOrcamentoDto.prazo', () => {
+  it('deve aceitar null para remover o prazo', async () => {
+    const dto = plainToInstance(AtualizarOrcamentoDto, { prazo: null });
+    const erros = await validate(dto, { whitelist: true });
+
+    expect(erros.find((erro) => erro.property === 'prazo')).toBeUndefined();
+    expect(dto.prazo).toBeNull();
+  });
 });

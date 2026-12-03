@@ -96,6 +96,10 @@ export class AtualizarOrcamentoUseCase {
       orcamento.valor = input.valor;
     }
 
+    if (input.prazo !== undefined) {
+      orcamento.prazo = input.prazo;
+    }
+
     return input.itens !== undefined
       ? this.orcamentoService.atualizarOrcamentoSubstituindoItens(orcamento)
       : this.orcamentoService.atualizarOrcamento(orcamento);

@@ -3,12 +3,14 @@ import {
   ArrayMaxSize,
   ArrayUnique,
   IsArray,
+  IsDateString,
   IsEnum,
   IsInt,
   IsOptional,
   IsPositive,
   IsString,
   IsUrl,
+  Matches,
   MaxLength,
   MinLength,
   ValidateNested,
@@ -68,6 +70,22 @@ export class AtualizarOrcamentoDto {
   @IsInt({ message: 'O valor deve ser um número inteiro (em centavos).' })
   @IsPositive({ message: 'O valor deve ser maior que zero.' })
   valor?: number;
+
+  @ApiPropertyOptional({
+    format: 'date',
+    example: '2026-12-20',
+    description:
+      'Data de entrega prometida (AAAA-MM-DD). Enviar null remove o prazo.',
+  })
+  @IsOptional()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, {
+    message: 'O prazo deve estar no formato AAAA-MM-DD.',
+  })
+  @IsDateString(
+    { strict: true },
+    { message: 'O prazo deve ser uma data válida.' },
+  )
+  prazo?: string | null;
 
   @IsOptional()
   @Transform(trimStringValue)

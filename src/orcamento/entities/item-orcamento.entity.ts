@@ -14,6 +14,7 @@ export interface ItemOrcamentoInput {
   idProduto: number;
   nomeProduto: string;
   quantidade: number;
+  observacao?: string;
 }
 
 /**
@@ -53,11 +54,16 @@ export class ItemOrcamento {
   @Column({ type: 'integer' })
   quantidade!: number;
 
+  /** Detalhes da peça pedida, como as cores. */
+  @Column({ type: 'varchar', length: 255, nullable: true })
+  observacao?: string | null;
+
   static criar(input: ItemOrcamentoInput): ItemOrcamento {
     const item = new ItemOrcamento();
     item.idProduto = input.idProduto;
     item.nomeProduto = input.nomeProduto;
     item.quantidade = input.quantidade;
+    item.observacao = input.observacao;
     return item;
   }
 }

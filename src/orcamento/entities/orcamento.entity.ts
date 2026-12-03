@@ -87,6 +87,10 @@ export class Orcamento {
   @Column({ type: 'integer', nullable: true })
   valor?: number;
 
+  /** Data prometida de entrega, no formato AAAA-MM-DD. */
+  @Column({ type: 'date', nullable: true })
+  prazo?: string | null;
+
   /** Produtos do catálogo informados no orçamento (carregados sob demanda). */
   @OneToMany(() => ItemOrcamento, (item) => item.orcamento, { cascade: true })
   itens?: ItemOrcamento[];

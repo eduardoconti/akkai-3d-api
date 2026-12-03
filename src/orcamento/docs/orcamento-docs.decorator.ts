@@ -27,6 +27,7 @@ const ORCAMENTO_EXEMPLO = {
   idFeira: 1,
   feira: { id: 1, nome: 'MAUA', local: 'Praça Mauá', ativa: true },
   valor: 5000,
+  prazo: '2026-12-20',
   descricao: 'Cubo infinito personalizado',
   linkSTL: 'https://storage.example.com/modelo.stl',
   dataInclusao: '2026-04-16T10:00:00.000Z',
@@ -50,8 +51,16 @@ export function ApiInserirOrcamentoDocs() {
             tipo: 'FEIRA',
             idFeira: 1,
             valor: 5000,
+            prazo: '2026-12-20',
             descricao: 'Cubo infinito personalizado',
             linkSTL: 'https://storage.example.com/modelo.stl',
+            itens: [
+              {
+                idProduto: 10,
+                quantidade: 2,
+                observacao: 'Azul com detalhes em branco',
+              },
+            ],
           },
         },
         online: {

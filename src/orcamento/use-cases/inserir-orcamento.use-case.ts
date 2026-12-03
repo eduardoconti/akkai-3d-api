@@ -21,6 +21,7 @@ export interface InserirOrcamentoInput {
   canalAtendimento?: CanalAtendimentoOrcamento;
   idFeira?: number;
   valor?: number;
+  prazo?: string;
   itens?: PrepararItemOrcamentoInput[];
 }
 
@@ -51,6 +52,7 @@ export class InserirOrcamentoUseCase {
     orcamento.idFeira =
       input.tipo === TipoOrcamento.FEIRA ? input.idFeira : undefined;
     orcamento.valor = input.valor;
+    orcamento.prazo = input.prazo;
 
     if (input.itens?.length) {
       orcamento.definirItens(

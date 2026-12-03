@@ -106,6 +106,46 @@ describe('AtualizarOrcamentoUseCase', () => {
     expect(orcamentoService.atualizarOrcamento).not.toHaveBeenCalled();
   });
 
+  describe('prazo', () => {
+    const orcamentoComPrazo = () =>
+      Object.assign(new Orcamento(), {
+        id: 1,
+        tipo: TipoOrcamento.LOJA,
+        status: StatusOrcamento.PENDENTE,
+        prazo: '2026-12-10',
+      });
+
+    it('deve alterar o prazo', async () => {
+      const orcamento = orcamentoComPrazo();
+      orcamentoService.buscarComItens.mockResolvedValue(orcamento);
+      orcamentoService.atualizarOrcamento.mockResolvedValue(orcamento);
+
+      await useCase.execute(1, { prazo: '2026-12-20' });
+
+      expect(orcamento.prazo).toBe('2026-12-20');
+    });
+
+    it('deve remover o prazo quando enviado como null', async () => {
+      const orcamento = orcamentoComPrazo();
+      orcamentoService.buscarComItens.mockResolvedValue(orcamento);
+      orcamentoService.atualizarOrcamento.mockResolvedValue(orcamento);
+
+      await useCase.execute(1, { prazo: null });
+
+      expect(orcamento.prazo).toBeNull();
+    });
+
+    it('deve manter o prazo quando não informado', async () => {
+      const orcamento = orcamentoComPrazo();
+      orcamentoService.buscarComItens.mockResolvedValue(orcamento);
+      orcamentoService.atualizarOrcamento.mockResolvedValue(orcamento);
+
+      await useCase.execute(1, { descricao: 'novo texto' });
+
+      expect(orcamento.prazo).toBe('2026-12-10');
+    });
+  });
+
   it('deve lançar NotFoundException quando orçamento não existir', async () => {
     orcamentoService.buscarComItens.mockResolvedValue(null);
 

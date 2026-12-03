@@ -17,6 +17,27 @@ describe('ItemOrcamento', () => {
     });
   });
 
+  it('deve guardar a observação do item quando informada', () => {
+    const item = ItemOrcamento.criar({
+      idProduto: 10,
+      nomeProduto: 'Chaveiro',
+      quantidade: 3,
+      observacao: 'Azul com detalhes em branco',
+    });
+
+    expect(item.observacao).toBe('Azul com detalhes em branco');
+  });
+
+  it('deve deixar a observação vazia quando não informada', () => {
+    const item = ItemOrcamento.criar({
+      idProduto: 10,
+      nomeProduto: 'Chaveiro',
+      quantidade: 3,
+    });
+
+    expect(item.observacao).toBeUndefined();
+  });
+
   it('deve declarar os índices e a unicidade por produto', () => {
     const { indices, uniques } = getMetadataArgsStorage();
 
