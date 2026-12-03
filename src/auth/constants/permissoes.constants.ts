@@ -49,6 +49,7 @@ export const PERMISSOES = {
     LER: 'estoque.ler',
     ENTRADA: 'estoque.entrada',
     SAIDA: 'estoque.saida',
+    EXCLUIR: 'estoque.excluir',
   },
   FINANCEIRO: {
     CAIXA: {

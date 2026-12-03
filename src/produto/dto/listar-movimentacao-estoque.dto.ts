@@ -20,5 +20,7 @@ export class ListarMovimentacaoEstoqueDto {
   tipo!: TipoMovimentacaoEstoque;
   origem!: OrigemMovimentacaoEstoque;
   dataInclusao!: Date;
+  /** Falso para movimentações geradas por venda, consignação, devolução ou troca. */
+  podeExcluir!: boolean;
   produto?: ProdutoResumoMovimentacaoDto;
 }

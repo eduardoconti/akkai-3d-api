@@ -5,6 +5,7 @@ import {
   Get,
   HttpCode,
   HttpStatus,
+  ParseIntPipe,
   Param,
   Patch,
   Post,
@@ -19,6 +20,7 @@ import {
   AlterarStatusProdutoUseCase,
   EntradaEstoqueUseCase,
   ExcluirCategoriaProdutoUseCase,
+  ExcluirMovimentacaoEstoqueUseCase,
   ExcluirProdutoUseCase,
   InserirCategoriaProdutoUseCase,
   InserirProdutoUseCase,
@@ -53,6 +55,7 @@ import {
   ApiAlterarCategoriaDocs,
   ApiEntradaEstoqueDocs,
   ApiExcluirCategoriaDocs,
+  ApiExcluirMovimentacaoEstoqueDocs,
   ApiExcluirProdutoDocs,
   ApiInserirCategoriaDocs,
   ApiInserirProdutoDocs,
@@ -79,6 +82,7 @@ export class ProdutoController {
     private readonly inserirCategoriaProdutoUseCase: InserirCategoriaProdutoUseCase,
     private readonly entradaEstoqueUseCase: EntradaEstoqueUseCase,
     private readonly saidaEstoqueUseCase: SaidaEstoqueUseCase,
+    private readonly excluirMovimentacaoEstoqueUseCase: ExcluirMovimentacaoEstoqueUseCase,
     private readonly produtoService: ProdutoService,
     private readonly categoriaProdutoService: CategoriaProdutoService,
     private readonly estoqueService: EstoqueService,
@@ -151,6 +155,16 @@ export class ProdutoController {
     @Query() pesquisa: PesquisarMovimentacoesEstoqueDto,
   ): Promise<ResultadoPaginado<ListarMovimentacaoEstoqueDto>> {
     return this.estoqueService.listarMovimentacoes(pesquisa);
+  }
+
+  @ApiExcluirMovimentacaoEstoqueDocs()
+  @Delete('estoque/movimentacoes/:id')
+  @Permissions(PERMISSOES.ESTOQUE.EXCLUIR)
+  @HttpCode(HttpStatus.NO_CONTENT)
+  excluirMovimentacaoEstoque(
+    @Param('id', ParseIntPipe) id: number,
+  ): Promise<void> {
+    return this.excluirMovimentacaoEstoqueUseCase.execute({ id });
   }
 
   @ApiInserirCategoriaDocs()

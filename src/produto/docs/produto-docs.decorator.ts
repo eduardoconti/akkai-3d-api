@@ -553,6 +553,7 @@ export function ApiListarMovimentacoesEstoqueDocs() {
             tipo: 'S',
             origem: 'VENDA',
             dataInclusao: '2026-04-10T10:30:00.000Z',
+            podeExcluir: false,
           },
           {
             id: 10,
@@ -561,6 +562,7 @@ export function ApiListarMovimentacoesEstoqueDocs() {
             tipo: 'E',
             origem: 'COMPRA',
             dataInclusao: '2026-04-09T14:00:00.000Z',
+            podeExcluir: true,
           },
         ],
       },
@@ -642,6 +644,7 @@ export function ApiListarMovimentacoesEstoqueProdutosDocs() {
             origem: 'PRODUCAO',
             usuario: 'Eduardo',
             dataInclusao: '2026-06-24T14:00:00.000Z',
+            podeExcluir: true,
             produto: {
               id: 1,
               codigo: 4001,
@@ -666,6 +669,26 @@ export function ApiExcluirProdutoDocs() {
     ApiNoContentResponse({ description: 'Produto excluído com sucesso.' }),
     ApiUnauthorizedErrorResponse('/produto/1'),
     ApiNotFoundErrorResponse('/produto/999', 'Produto não encontrado.'),
+  );
+}
+
+export function ApiExcluirMovimentacaoEstoqueDocs() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Exclui uma movimentação de estoque lançada manualmente.',
+      description:
+        'Remove a movimentação e, com ela, o seu efeito no saldo do produto. Só movimentações de compra, ajuste, perda e produção podem ser excluídas; as de venda, consignação, devolução e troca pertencem ao fluxo que as criou.',
+    }),
+    ApiIdParamDocs('Identificador da movimentação a ser excluída.'),
+    ApiNoContentResponse({
+      description: 'Movimentação excluída com sucesso.',
+    }),
+    ApiValidationErrorResponse('/produto/estoque/movimentacoes/1'),
+    ApiUnauthorizedErrorResponse('/produto/estoque/movimentacoes/1'),
+    ApiNotFoundErrorResponse(
+      '/produto/estoque/movimentacoes/999',
+      'Movimentação não encontrada.',
+    ),
   );
 }
 

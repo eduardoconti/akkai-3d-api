@@ -1,3 +1,8 @@
+import {
+  BadRequestException,
+  InternalServerErrorException,
+  NotFoundException,
+} from '@nestjs/common';
 import { getRepositoryToken } from '@nestjs/typeorm';
 import { Test, TestingModule } from '@nestjs/testing';
 import { User } from '@auth/entities/user.entity';
@@ -15,6 +20,8 @@ describe('EstoqueService', () => {
   let movimentacaoRepository: {
     save: jest.Mock;
     findAndCount: jest.Mock;
+    findOne: jest.Mock;
+    delete: jest.Mock;
     createQueryBuilder: jest.Mock;
   };
   let garantirExisteProdutoMock: jest.Mock;
@@ -45,6 +52,8 @@ describe('EstoqueService', () => {
     movimentacaoRepository = {
       save: jest.fn(),
       findAndCount: jest.fn(),
+      findOne: jest.fn(),
+      delete: jest.fn(),
       createQueryBuilder: jest.fn().mockReturnValue(queryBuilder),
     };
     garantirExisteProdutoMock = jest.fn();
@@ -202,6 +211,7 @@ describe('EstoqueService', () => {
           tipo: TipoMovimentacaoEstoque.SAIDA,
           origem: OrigemMovimentacaoEstoque.VENDA,
           dataInclusao: new Date('2026-04-10T10:30:00.000Z'),
+          podeExcluir: false,
         },
       ],
       pagina: 1,
@@ -323,6 +333,7 @@ describe('EstoqueService', () => {
           tipo: TipoMovimentacaoEstoque.ENTRADA,
           origem: OrigemMovimentacaoEstoque.PRODUCAO,
           dataInclusao: new Date('2026-04-10T10:30:00.000Z'),
+          podeExcluir: true,
           produto: {
             id: 4,
             codigo: 4001,
@@ -334,6 +345,65 @@ describe('EstoqueService', () => {
       tamanhoPagina: 10,
       totalItens: 1,
       totalPaginas: 1,
+    });
+  });
+
+  describe('exclusão de movimentação', () => {
+    const movimentacaoDe = (origem: OrigemMovimentacaoEstoque) =>
+      Object.assign(new MovimentacaoEstoque(), { id: 5, origem });
+
+    it.each([
+      OrigemMovimentacaoEstoque.COMPRA,
+      OrigemMovimentacaoEstoque.AJUSTE,
+      OrigemMovimentacaoEstoque.PERDA,
+      OrigemMovimentacaoEstoque.PRODUCAO,
+    ])('deve permitir excluir movimentação de origem %s', async (origem) => {
+      const movimentacao = movimentacaoDe(origem);
+      movimentacaoRepository.findOne.mockResolvedValue(movimentacao);
+
+      await expect(
+        service.garantirMovimentacaoPodeSerExcluida(5),
+      ).resolves.toBe(movimentacao);
+      expect(movimentacaoRepository.findOne).toHaveBeenCalledWith({
+        where: { id: 5 },
+      });
+    });
+
+    it.each([
+      OrigemMovimentacaoEstoque.VENDA,
+      OrigemMovimentacaoEstoque.CONSIGNACAO,
+      OrigemMovimentacaoEstoque.DEVOLUCAO,
+      OrigemMovimentacaoEstoque.TROCA,
+    ])('deve recusar excluir movimentação de origem %s', async (origem) => {
+      movimentacaoRepository.findOne.mockResolvedValue(movimentacaoDe(origem));
+
+      await expect(
+        service.garantirMovimentacaoPodeSerExcluida(5),
+      ).rejects.toThrow(BadRequestException);
+    });
+
+    it('deve lançar NotFoundException quando a movimentação não existir', async () => {
+      movimentacaoRepository.findOne.mockResolvedValue(null);
+
+      await expect(
+        service.garantirMovimentacaoPodeSerExcluida(99),
+      ).rejects.toThrow(NotFoundException);
+    });
+
+    it('deve excluir a movimentação pelo id', async () => {
+      movimentacaoRepository.delete.mockResolvedValue({ affected: 1 });
+
+      await service.excluirMovimentacao(5);
+
+      expect(movimentacaoRepository.delete).toHaveBeenCalledWith({ id: 5 });
+    });
+
+    it('deve converter falha do banco em InternalServerErrorException', async () => {
+      movimentacaoRepository.delete.mockRejectedValue(new Error('falha'));
+
+      await expect(service.excluirMovimentacao(5)).rejects.toThrow(
+        InternalServerErrorException,
+      );
     });
   });
 });

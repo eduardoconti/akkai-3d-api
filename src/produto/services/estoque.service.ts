@@ -1,4 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import {
@@ -7,6 +13,7 @@ import {
 } from '@produto/entities';
 import {
   OrigemMovimentacaoEstoque,
+  origemMovimentacaoEstoquePodeSerExcluida,
   TipoMovimentacaoEstoque,
 } from '@produto/enums';
 import {
@@ -25,6 +32,8 @@ import {
 
 @Injectable()
 export class EstoqueService {
+  private readonly logger = new Logger(EstoqueService.name);
+
   constructor(
     @InjectRepository(MovimentacaoEstoque)
     private readonly movimentacaoEstoqueRepository: Repository<MovimentacaoEstoque>,
@@ -71,6 +80,39 @@ export class EstoqueService {
     } satisfies CriarMovimentacaoEstoqueInput);
 
     await this.movimentacaoEstoqueRepository.save(movimentacao);
+  }
+
+  /**
+   * Movimentações de venda, consignação, devolução e troca pertencem ao fluxo
+   * que as criou; só as lançadas à mão (compra, ajuste, perda, produção) saem.
+   */
+  async garantirMovimentacaoPodeSerExcluida(
+    id: number,
+  ): Promise<MovimentacaoEstoque> {
+    const movimentacao = await this.movimentacaoEstoqueRepository.findOne({
+      where: { id },
+    });
+
+    if (!movimentacao) {
+      throw new NotFoundException(`Movimentação #${id} não encontrada.`);
+    }
+
+    if (!origemMovimentacaoEstoquePodeSerExcluida(movimentacao.origem)) {
+      throw new BadRequestException(
+        `Movimentações de origem ${movimentacao.origem} não podem ser excluídas.`,
+      );
+    }
+
+    return movimentacao;
+  }
+
+  async excluirMovimentacao(id: number): Promise<void> {
+    await this.movimentacaoEstoqueRepository.delete({ id }).catch((error) => {
+      this.logger.error('Erro ao excluir movimentação de estoque', error);
+      throw new InternalServerErrorException(
+        'Erro ao excluir movimentação de estoque',
+      );
+    });
   }
 
   async listarMovimentacoesPorProduto(
@@ -176,6 +218,9 @@ export class EstoqueService {
       tipo: movimentacao.tipo,
       origem: movimentacao.origem,
       dataInclusao: movimentacao.dataInclusao,
+      podeExcluir: origemMovimentacaoEstoquePodeSerExcluida(
+        movimentacao.origem,
+      ),
       produto: movimentacao.produto
         ? {
             id: movimentacao.produto.id,

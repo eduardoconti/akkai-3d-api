@@ -12,6 +12,7 @@ import {
   AlterarStatusProdutoUseCase,
   EntradaEstoqueUseCase,
   ExcluirCategoriaProdutoUseCase,
+  ExcluirMovimentacaoEstoqueUseCase,
   ExcluirProdutoUseCase,
   InserirCategoriaProdutoUseCase,
   InserirProdutoUseCase,
@@ -39,6 +40,7 @@ describe('ProdutoController', () => {
   let inserirCategoriaProdutoUseCase: { execute: jest.Mock };
   let entradaEstoqueUseCase: { execute: jest.Mock };
   let saidaEstoqueUseCase: { execute: jest.Mock };
+  let excluirMovimentacaoEstoqueUseCase: { execute: jest.Mock };
   let produtoService: {
     listarProdutos: jest.Mock;
     listarCatalogo: jest.Mock;
@@ -59,6 +61,7 @@ describe('ProdutoController', () => {
     alterarStatusProdutoUseCase = { execute: jest.fn() };
     alterarCategoriaProdutoUseCase = { execute: jest.fn() };
     excluirProdutoUseCase = { execute: jest.fn() };
+    excluirMovimentacaoEstoqueUseCase = { execute: jest.fn() };
     excluirCategoriaProdutoUseCase = { execute: jest.fn() };
     inserirCategoriaProdutoUseCase = { execute: jest.fn() };
     entradaEstoqueUseCase = { execute: jest.fn() };
@@ -99,6 +102,10 @@ describe('ProdutoController', () => {
         {
           provide: ExcluirProdutoUseCase,
           useValue: excluirProdutoUseCase,
+        },
+        {
+          provide: ExcluirMovimentacaoEstoqueUseCase,
+          useValue: excluirMovimentacaoEstoqueUseCase,
         },
         {
           provide: ExcluirCategoriaProdutoUseCase,
@@ -380,6 +387,7 @@ describe('ProdutoController', () => {
           tipo: TipoMovimentacaoEstoque.SAIDA,
           origem: OrigemMovimentacaoEstoque.VENDA,
           dataInclusao: new Date('2026-04-10T10:30:00.000Z'),
+          podeExcluir: false,
         },
       ] satisfies ListarMovimentacaoEstoqueDto[],
       pagina: 1,
@@ -415,6 +423,7 @@ describe('ProdutoController', () => {
           tipo: TipoMovimentacaoEstoque.ENTRADA,
           origem: OrigemMovimentacaoEstoque.PRODUCAO,
           dataInclusao: new Date('2026-04-10T10:30:00.000Z'),
+          podeExcluir: true,
           produto: { id: 1, codigo: 4001, nome: 'Cubo Infinito' },
         },
       ] satisfies ListarMovimentacaoEstoqueDto[],
@@ -438,5 +447,15 @@ describe('ProdutoController', () => {
 
     expect(estoqueService.listarMovimentacoes).toHaveBeenCalledWith(pesquisa);
     expect(result).toBe(resposta);
+  });
+
+  it('deve excluir uma movimentação de estoque', async () => {
+    excluirMovimentacaoEstoqueUseCase.execute.mockResolvedValue(undefined);
+
+    await controller.excluirMovimentacaoEstoque(8);
+
+    expect(excluirMovimentacaoEstoqueUseCase.execute).toHaveBeenCalledWith({
+      id: 8,
+    });
   });
 });
